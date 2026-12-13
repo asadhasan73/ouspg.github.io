@@ -1,0 +1,10 @@
+{
+  "papers": {
+    "251e34d5-b077-4ab0-a218-c16450a0d87c": {
+      "decision": "exclude",
+      "firstAuthor": "Yasintha Rumesh",
+      "year": 2026,
+      "title": "Adaptive RRC Timer Selection in O-RAN: An Analytical Model With Experimental Validation"
+    }
+  }
+}

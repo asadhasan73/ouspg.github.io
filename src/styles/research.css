@@ -1,4 +1,4 @@
-.research-themes,
+.research-content,
 .research-tools {
   max-width: var(--content-width);
 }
@@ -20,7 +20,6 @@
 .theme-body { grid-area: body; min-width: 0; }
 .theme-thread { grid-area: thread; }
 .theme-sections {
-  margin-top: var(--space-7);
   border-bottom: 1px solid var(--line);
 }
 .theme-sections > :first-child { border-top: var(--rule-accent); }
@@ -256,6 +255,10 @@
   display: flex;
   flex-direction: column;
   scroll-margin-top: var(--space-4);
+}
+.tool-card:has(> .tool-terminal) {
+  grid-column: 1 / -1;
+  gap: var(--space-4);
 }
 .tool-card[hidden] {
   display: none;

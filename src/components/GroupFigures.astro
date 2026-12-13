@@ -1,20 +1,21 @@
 ---
 import LinkArrow from '../assets/link-arrow.svg';
-import { getCatalogue } from '../lib/snapshots';
+import { getCatalogue, getListings } from '../lib/snapshots';
 import baseline from '../data/listings-baseline.json';
 import { people, provisionalAlumniCount } from '../data/people';
 import { researchThemes } from '../data/research-themes';
 import { tools } from '../data/tools';
 import '../styles/group-figures.css';
 
-const { courses } = await getCatalogue();
+const [{ courses }, listings] = await Promise.all([getCatalogue(), getListings({ allowMissing: import.meta.env.DEV })]);
+const supervisedCount = listings?.theses.filter(work => work.supervisors?.length).length ?? baseline.supervisedTheses.length;
 const active = courses.filter(course => !course.discontinued);
 const bachelorCount = active.filter(course => course.degree === 'BSc').length;
 const credits = active.reduce((sum, course) => sum + course.credits, 0);
 const measures = [
   { value: active.length, label: 'Active courses', detail: `${bachelorCount} bachelor’s · ${active.length - bachelorCount} master’s`, href: '/studying/' },
   { value: credits, label: 'Available credits', detail: 'ECTS across active courses', href: '/studying/#courses-title' },
-  { value: baseline.supervisedTheses.length, label: 'Supervised theses', detail: 'Browse the OuluREPO records', href: '/theses/#thesis-heading' },
+  { value: supervisedCount, label: 'Supervised theses', detail: 'Browse the OuluREPO records', href: '/theses/#thesis-heading' },
   { value: tools.length, label: 'Open-source tools', detail: 'Current and historical projects', href: '/research/#tools-title' },
 ];
 const roster = [

@@ -20,16 +20,14 @@ jobs:
     timeout-minutes: 30
     outputs:
       snapshot-revision: ${{ steps.data.outputs.revision }}
-      publish: ${{ steps.pages.outputs.publish }}
+
     env:
       RELEASE: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Read Pages launch switch
-        id: pages
-        run: cat .github/pages.env >> "$GITHUB_OUTPUT"
+
       - uses: voidzero-dev/setup-vp@v1.22.0
         with:
           node-version: '26'
@@ -41,24 +39,15 @@ jobs:
         run: bash scripts/restore-release-data.sh
       - run: vp install --frozen-lockfile
       - run: vp run check
-      - name: Build production site
-        env:
-          PUBLISH: ${{ steps.pages.outputs.publish }}
-        run: |
-          if [[ "$PUBLISH" == 'false' && ! -e public/data/listings.json ]]; then
-            echo '::notice::Pre-launch: production build skipped until public/data/listings.json is seeded.'
-          else
-            vp run build
-          fi
-
+      - run: vp run build
       - uses: actions/upload-pages-artifact@v5
-        if: env.RELEASE == 'true' && steps.pages.outputs.publish == 'true'
+        if: env.RELEASE == 'true'
         with:
           path: dist
 
   release:
     needs: checks
-    if: needs.checks.outputs.publish == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     uses: ./.github/workflows/publish-pages.yml
     permissions:
       pages: write

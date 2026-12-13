@@ -6,6 +6,7 @@ description: How OUSPG builds security into systems, manages complexity and teac
 
 import PageLink from '../components/PageLink.astro';
 import ProtosFindings from '../components/ProtosFindings.astro';
+import RecentPublications from '../components/RecentPublications.astro';
 import ResearchDiagram from '../components/ResearchDiagram.astro';
 import ResearchTopic from '../components/ResearchTopic.astro';
 import ToolShelf from '../components/ToolShelf.astro';
@@ -17,11 +18,21 @@ export const components = { a: PageLink };
 
 We develop tools and methods for vulnerability research and for managing complexity. We study how systems behave under unexpected conditions and what evidence supports claims about their security. This work began with the study of protocol implementations and now spans fuzz testing, systems and network security, AI security, and quantum computing.
 
-Three research themes guide our work across the topics below. The [open-source tool catalogue](#tools-title) brings together software from current and earlier work.
+Three research themes guide our work across the topics below. Browse our [recent publications](#recent-publications) or explore software from current and earlier work in the [open-source tool catalogue](#tools-title).
 
-<section class="research-themes section" id="themes-title" aria-labelledby="research-themes-heading">
+<div class="research-content">
+
+<section class="section" id="themes-title" aria-labelledby="research-themes-heading">
 
 <ResearchDiagram />
+
+</section>
+
+<RecentPublications />
+
+<section class="section" aria-labelledby="topic-details-heading">
+
+<h2 class="section-title" id="topic-details-heading">Research topics</h2>
 
 <ol class="theme-list theme-sections" role="list">
 <ResearchTopic topic="fuzzing">
@@ -75,6 +86,8 @@ Quantum computers are used through cloud services, compilers and software kits, 
 </ol>
 
 </section>
+
+</div>
 
 <ToolShelf>
 

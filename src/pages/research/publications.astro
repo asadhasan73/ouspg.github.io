@@ -1,0 +1,131 @@
+---
+import PageIntro from '../../components/PageIntro.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { archivePublications, publicationTypes } from '../../lib/publications';
+import { getPublications } from '../../lib/snapshots';
+
+const data = await getPublications();
+const works = archivePublications(data);
+const types = publicationTypes(works);
+const years = Map.groupBy(works, w => w.year);
+const authors = [...new Set(works.map(w => w.firstAuthor))].sort((a, b) => a.localeCompare(b, 'en'));
+---
+<SiteLayout title="Publications · OUSPG" description="Browse OuluCRIS publications by year, first author and publication type.">
+  <PageIntro>
+    <Fragment slot="title">Publications</Fragment>
+    <p>This bibliography covers {data.start}–{data.end}. It lists work that OuluCRIS records for OUSPG with a group researcher as the first author{works.some(w => w.reviewedCollaboration) && ', together with individually reviewed collaborations'}.
+    </p>
+    <form id="publication-filters" method="get" action="/research/publications/" hidden>
+      <label>Year
+        <select class="control" name="year">
+          <option value="">All years</option>
+          {Array.from(years.keys(), year => <option value={year}>{year}</option>)}
+        </select>
+      </label>
+      <label>First author
+        <select class="control" name="author">
+          <option value="">All first authors</option>
+          {authors.map(author => <option value={author}>{author}</option>)}
+        </select>
+      </label>
+      <label>Publication type
+        <select class="control" name="type">
+          <option value="">All types ({works.length})</option>
+          {Array.from(types.values(), type => <option value={type.value}>{type.label} ({type.count})</option>)}
+        </select>
+      </label>
+      <div class="filter-actions">
+        <label><input type="checkbox" name="peerReviewed" value="1" /> Peer-reviewed only</label>
+        <button class="control" type="submit">Apply filters</button>
+        <a href="/research/publications/">Clear filters</a>
+      </div>
+    </form>
+    <p id="publication-count" class="meta">{works.length} publications</p>
+    <table id="publication-table" aria-label="Publications by year, newest first">
+      <thead><tr><th scope="col">Year</th><th scope="col">Publication</th><th scope="col">Type</th></tr></thead>
+      {Array.from(years, ([year, entries]) => (
+        <tbody id={`year-${year}`}>
+          {entries.map(w => {
+            const type = types.get(w.kind)!;
+            return <tr data-year={year} data-author={w.firstAuthor} data-type={type.value} data-peer-reviewed={w.peerReviewed === true ? '1' : undefined}>
+              <td class="year">{year}</td>
+              <td>
+                <a class="paper-title" href={w.url}>{w.title}</a>
+                <div>{w.byline ?? `First author: ${w.firstAuthor}`}</div>
+                <div class="meta">{w.venue}{w.venue && w.doi && ' · '}{w.doi && <a href={`https://doi.org/${w.doi}`} aria-label={`DOI for ${w.title}`}>DOI</a>}</div>
+                <div class="mobile-type meta">{type.label}</div>
+              </td>
+              <td class="type">{type.label}</td>
+            </tr>;
+          })}
+        </tbody>
+      ))}
+    </table>
+  </PageIntro>
+</SiteLayout>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#publication-filters')!;
+  const table = document.querySelector<HTMLTableElement>('#publication-table')!;
+  const rows = table.querySelectorAll<HTMLTableRowElement>('tbody tr');
+  const params = new URLSearchParams(location.search);
+  const filters = Array.from(form.querySelectorAll('select'), select => {
+    const value = params.get(select.name) ?? '';
+    if (!Array.from(select.options).some(option => option.value === value)) select.add(new Option(`Unknown ${select.name}`, value));
+    return { select, value };
+  });
+  const checkbox = form.querySelector<HTMLInputElement>('input[name="peerReviewed"]')!;
+  const peerReviewedOnly = params.get(checkbox.name) === checkbox.value;
+  const syncControls = () => {
+    for (const { select, value } of filters) select.value = value;
+    checkbox.checked = peerReviewedOnly;
+  };
+  syncControls();
+  window.addEventListener('pageshow', syncControls);
+  form.addEventListener('formdata', event => {
+    for (const { select } of filters) if (!select.value) event.formData.delete(select.name);
+  });
+  let count = 0;
+  for (const row of rows) {
+    row.hidden = (peerReviewedOnly && row.dataset['peerReviewed'] !== '1')
+      || filters.some(({ select, value }) => value && row.dataset[select.name] !== value);
+    if (!row.hidden) count++;
+  }
+  document.getElementById('publication-count')!.textContent = count === 0 ? 'No publications match these filters.'
+    : count === rows.length ? `${count} publications` : `Showing ${count} of ${rows.length} publications`;
+  table.hidden = count === 0;
+  form.hidden = false;
+</script>
+<style>
+  form:not([hidden]) {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+  }
+  form label { font-size: var(--text-sm); }
+  form > label { display: grid; gap: var(--space-1); min-width: 0; }
+  select { min-width: 0; width: 100%; text-overflow: ellipsis; }
+  .filter-actions { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
+  .filter-actions label { display: flex; align-items: center; gap: var(--space-2); cursor: pointer; }
+  .filter-actions input { margin: 0; width: 1rem; height: 1rem; accent-color: var(--accent); }
+  #publication-count { margin-block: var(--space-4) var(--space-2); }
+  table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+  th, td { padding: var(--space-3); border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
+  thead { background: var(--surface); }
+  tbody + tbody { border-top: 1px solid var(--line-strong); }
+  .year { width: 4.5rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .type { width: 24%; }
+  .paper-title { font-weight: var(--weight-bold); }
+  td { overflow-wrap: anywhere; }
+  .mobile-type { display: none; }
+  @media (max-width: 56rem) {
+    form:not([hidden]) { grid-template-columns: auto minmax(0, 1fr); }
+    form > label:last-of-type { grid-column: 1 / -1; }
+  }
+  @media (max-width: 40rem) {
+    .filter-actions label { width: 100%; }
+    th, td { padding-inline: var(--space-2); }
+    th:last-child, .type { display: none; }
+    .mobile-type { display: block; }
+  }
+</style>

@@ -48,7 +48,7 @@ export const tools: Tool[] = [
     source: 'https://gitlab.com/akihe/radamsa',
     githubMirror: 'https://github.com/ouspg/radamsa',
     example: { command: 'echo "Fuzztron 2000" | radamsa --seed 4', output: 'Fuzztron 4294967296' },
-    featured: true,
+    featured: false,
   },
   {
     id: 'blab',

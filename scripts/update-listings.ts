@@ -18,7 +18,7 @@ async function main(args: string[]) {
       console.log('No listings reordered.');
       return;
     }
-    const titles = new Map([...data.publications, ...data.theses].map(work => [work.id, work.title]));
+    const titles = new Map(data.theses.map(work => [work.id, work.title]));
     console.log('Only positions changed; no IDs were added or removed.');
     for (const { listing, from, to, ids: block } of shifts) {
       const first = block[0]!;

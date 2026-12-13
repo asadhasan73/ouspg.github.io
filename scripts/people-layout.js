@@ -19,17 +19,22 @@ const oneFieldPerLine = defineRule({
         fix: fixer => fixer.replaceTextRange([previous.range[1], node.range[0]], `\n${indent}`),
       });
     }
+    /** @param {import('vite-plus/lint/plugins').ESTree.ArrayExpression | import('vite-plus/lint/plugins').ESTree.ObjectExpression} node @param {string} indent */
+    function checkLayout(node, indent) {
+      const items = node.type === 'ArrayExpression' ? node.elements : node.properties;
+      const inner = `${indent}  `;
+      for (const item of items) {
+        if (!item) continue;
+        newlineBefore(source.getFirstToken(item), inner);
+        const value = item.type === 'Property' ? item.value : item;
+        if (value.type === 'ObjectExpression' || value.type === 'ArrayExpression') checkLayout(value, inner);
+      }
+      if (items.length) newlineBefore(source.getLastToken(node), indent);
+    }
     return {
-      VariableDeclarator({ id, init: array }) {
-        if (id.type !== 'Identifier' || id.name !== 'people' || array?.type !== 'ArrayExpression') return;
-        const indent = source.lines[array.loc.start.line - 1]?.match(/^\s*/)?.[0] ?? '';
-        for (const entry of array.elements) {
-          if (entry?.type !== 'ObjectExpression') continue;
-          newlineBefore(source.getFirstToken(entry), `${indent}  `);
-          for (const field of entry.properties) newlineBefore(source.getFirstToken(field), `${indent}    `);
-          newlineBefore(source.getLastToken(entry), `${indent}  `);
-        }
-        if (array.elements.length) newlineBefore(source.getLastToken(array), indent);
+      VariableDeclarator({ id, init }) {
+        if (id.type !== 'Identifier' || !['people', 'authors', 'reviewedChanges'].includes(id.name) || init?.type !== 'ArrayExpression') return;
+        checkLayout(init, source.lines[init.loc.start.line - 1]?.match(/^\s*/)?.[0] ?? '');
       },
     };
   },

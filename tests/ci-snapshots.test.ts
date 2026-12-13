@@ -37,12 +37,14 @@ test('a release restores the validated generation, never a stale checkout or pen
     });
     return (await readFile(output, 'utf8')).trim();
   };
-  await save('courses', { source: 'main' });
+  await save('publications', { source: 'seed' });
+  for (const name of ['courses', 'listings', 'tool-metadata']) await save(name, { source: 'main' });
   commit();
   expect(await restore()).toBe('revision=none');
   expect(JSON.parse(await text('courses')).source).toBe('main');
 
   git('switch', '-qc', 'site-data');
+  git('rm', 'public/data/publications.json');
   for (const name of ['listings', 'courses', 'tool-metadata']) await save(name, { source: 'validated' });
   commit();
   const generation = git('rev-parse', 'HEAD').trim();
@@ -56,6 +58,15 @@ test('a release restores the validated generation, never a stale checkout or pen
   for (const name of ['listings', 'courses', 'tool-metadata']) {
     expect(await text(name)).toBe(git('show', `site-data:public/data/${name}.json`));
   }
+  expect(JSON.parse(await text('publications')).source).toBe('seed');
+  git('reset', '--hard', 'HEAD');
+  git('switch', '-q', 'site-data');
+  await save('publications', { source: 'validated' });
+  commit();
+  git('push', '-q', 'origin', 'site-data');
+  git('switch', '-q', 'main');
+  await restore();
+  expect(JSON.parse(await text('publications')).source).toBe('validated');
 });
 
 test('no timestamp-only proposal; a missing first snapshot or changed records remain reviewable', async () => {
@@ -65,6 +76,7 @@ test('no timestamp-only proposal; a missing first snapshot or changed records re
   await save('courses', { courses: ['A', 'B'], checkedAt: 'today' });
   await save('listings', { fetchedAt: 'today', theses: [{ id: 'one', title: 'First' }] });
   await save('tool-metadata', {});
+  await save('publications', { works: [] });
   await prepareSnapshotPR(['HEAD'], root);
   expect(await text('courses')).toBe(git('show', 'HEAD:public/data/courses.json'));
   expect(JSON.parse(await text('listings')).fetchedAt).toBe('today');
@@ -76,10 +88,11 @@ test('no timestamp-only proposal; a missing first snapshot or changed records re
 
   await save('courses', { checkedAt: 'tomorrow', courses: ['B', 'A'] });
   await save('listings', { fetchedAt: 'tomorrow', theses: [{ id: 'one', title: 'Corrected' }] });
+  await save('publications', { works: ['New paper'] });
   await save('tool-metadata', { repo: { language: 'C' } });
   await prepareSnapshotPR(['HEAD'], root);
   expect(git('diff', '--name-only').trim().split('\n')).toEqual([
-    'public/data/courses.json', 'public/data/listings.json', 'public/data/tool-metadata.json',
+    'public/data/courses.json', 'public/data/listings.json', 'public/data/publications.json', 'public/data/tool-metadata.json',
   ]);
   expect(JSON.parse(await text('listings')).fetchedAt).toBe('tomorrow');
 });
@@ -89,6 +102,7 @@ test('repeated pending data keeps its first timestamp, but a reversion matches m
   await save('courses', { checkedAt: 'approved', courses: [] });
   await save('listings', { fetchedAt: 'approved', theses: [{ title: 'First' }] });
   await save('tool-metadata', {});
+  await save('publications', { works: [] });
   commit();
   git('switch', '-qc', 'proposal');
   await save('listings', { fetchedAt: 'first seen', theses: [{ title: 'Corrected' }] });

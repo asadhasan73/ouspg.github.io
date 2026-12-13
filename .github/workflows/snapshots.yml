@@ -22,14 +22,13 @@ jobs:
     timeout-minutes: 30
     outputs:
       previous: ${{ steps.data.outputs.revision }}
-      publish: ${{ steps.pages.outputs.publish }}
+      stale: ${{ steps.sources.outputs.stale }}
+
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Read Pages launch switch
-        id: pages
-        run: cat .github/pages.env >> "$GITHUB_OUTPUT"
+
       - name: Start from the last validated snapshots
         id: data
         run: bash scripts/restore-release-data.sh
@@ -39,11 +38,12 @@ jobs:
           cache: true
           run-install: false
       - run: vp install --frozen-lockfile
-      - run: vp run data:refresh
+      - name: Refresh sources independently
+        id: sources
+        run: vp run data:refresh --allow-stale
       - run: vp run check
       - run: vp run build
       - uses: actions/upload-pages-artifact@v5
-        if: steps.pages.outputs.publish == 'true'
         with:
           path: dist
       - uses: actions/upload-artifact@v7
@@ -84,8 +84,8 @@ jobs:
             git reset --hard FETCH_HEAD
           fi
           mkdir -p public/data
-          cp "$RUNNER_TEMP/release-snapshots/"{courses,listings,tool-metadata}.json public/data/
-          git add -- public/data/{courses,listings,tool-metadata}.json
+          cp "$RUNNER_TEMP/release-snapshots/"{courses,listings,publications,tool-metadata}.json public/data/
+          git add -- public/data/{courses,listings,publications,tool-metadata}.json
           if ! git diff --cached --quiet; then
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Validated site data for $GITHUB_SHA"
           fi
@@ -93,8 +93,7 @@ jobs:
           echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   release:
-    needs: [refresh, save]
-    if: needs.refresh.outputs.publish == 'true'
+    needs: save
     uses: ./.github/workflows/publish-pages.yml
     permissions:
       pages: write
@@ -103,10 +102,7 @@ jobs:
       snapshot-revision: ${{ needs.save.outputs.revision }}
 
   propose:
-    needs: [refresh, save, release]
-    if: >-
-      !cancelled() && needs.save.result == 'success' &&
-      (needs.release.result == 'success' || (needs.refresh.outputs.publish == 'false' && needs.release.result == 'skipped'))
+    needs: release
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -145,10 +141,25 @@ jobs:
           add-paths: |
             public/data/courses.json
             public/data/listings.json
+            public/data/publications.json
             public/data/tool-metadata.json
           commit-message: Backport validated site data
           title: Backport validated site data
           body: |
-            These course, listings, and repository metadata records passed validation and the production build.
+            These course, listings, publication, and repository metadata records passed validation and the production build.
             Merge to update the committed snapshots used by local builds and PR checks.
             This backport omits timestamp-only changes and does not control Pages publication.
+
+  report-stale-sources:
+    # Signal partial failures without blocking the deployment or its backport.
+    needs: [refresh, propose]
+    if: needs.refresh.outputs.stale != ''
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Report sources still using saved data
+        env:
+          STALE: ${{ needs.refresh.outputs.stale }}
+        run: |
+          echo "::error::Updated site, but kept previous snapshots for: $STALE. See Refresh sources independently for details."
+          exit 1

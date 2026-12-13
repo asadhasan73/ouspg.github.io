@@ -1,0 +1,11 @@
+---
+import { getPublications } from '../lib/snapshots';
+import { recentPublications } from '../lib/publications';
+import PublicationList from './PublicationList.astro';
+const works = recentPublications(await getPublications());
+---
+<section class="section" aria-labelledby="recent-publications">
+  <h2 class="section-title" id="recent-publications">Our latest peer-reviewed publications</h2>
+  <PublicationList {works} />
+  <a href="/research/publications/">View all publications</a>
+</section>

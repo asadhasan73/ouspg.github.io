@@ -1,9 +1,9 @@
 import { expect, test } from 'vite-plus/test';
 import type { ListingPerson } from '../src/lib/listings/config';
-import { checkBaseline, reviewReorder } from '../src/lib/listings/baseline';
-import { collectWorks } from '../src/lib/listings/model';
+import { checkBaseline, checkThesisHistory, reviewReorder } from '../src/lib/listings/baseline';
+import { uniqueWorks } from '../src/lib/listings/model';
 import { repositories } from '../src/lib/listings/github/repositories';
-import { publications } from '../src/lib/listings/oulurepo/publications';
+
 import { searchPerson, type Item } from '../src/lib/listings/oulurepo/search';
 import { thesisReviewSchema } from '../src/lib/listings/thesis-review';
 import { theses } from '../src/lib/listings/oulurepo/theses';
@@ -35,7 +35,7 @@ test('theses match the configured advisor or reviewer position', async () => {
   }
   expect(await theses([
     { name: 'Second', roles: ['firstReviewer'] }, { name: 'First', roles: ['secondReviewer'] },
-    { name: 'Instructor', roles: ['publicationAuthor'] },
+
   ], search, {})).toEqual([]);
 });
 
@@ -78,17 +78,12 @@ test('contradictory decisions for one person fail validation', () => {
   expect(() => thesisReviewSchema.parse({ Instructor: { reviewedHandles: handle, thesisHandles: handle } })).toThrow();
 });
 
-test('publication authors match exactly and shared identifiers deduplicate across sources', async () => {
-  const papers = await publications(['Author A', 'Author B'], search);
-  expect(papers).toHaveLength(2);
-  expect(await publications(['Author', 'Student'], search)).toEqual([]);
-  const other = papers.map(work => ({ ...work, id: 'other:1', doi: '10.1234/paper' }));
-  const works = await collectWorks('publications', [
-    { name: 'OuluREPO', queries: { publications: async () => papers } },
-    { name: 'Other', queries: { publications: async () => other } },
-    { name: 'Theses only', queries: { theses: async () => { throw Error('wrong category'); } } },
-  ]);
-  expect(works.map(work => work.id)).toEqual(['hdl:11111/2']);
+test('theses deduplicate by handle or normalized DOI and sort newest first', async () => {
+  const [work] = await theses([{ name: 'Instructor', roles: ['instructor'] }], search, {});
+  const first = { ...work!, doi: 'https://doi.org/10.1234/THESIS' };
+  const duplicate = { ...first, id: 'hdl:2', doi: '10.1234/thesis' };
+  const newer = { ...work!, id: 'hdl:3', issued: '2025' };
+  expect(uniqueWorks([duplicate, first, newer, newer])).toEqual([newer, first]);
 });
 
 test('partial or malformed discovery responses fail', async () => {
@@ -105,6 +100,26 @@ test('baseline rejects removals and reordering even during explicit updates', ()
   const additions = { publications: ['new', 'a', 'b'] };
   expect(() => checkBaseline(old, additions)).toThrow(/listings:update/);
   expect(() => checkBaseline(old, additions, true)).not.toThrow();
+});
+
+test('only thesis additions are automatic; duplicate IDs, reorderings and other lists still require attention', () => {
+  const approved = { theses: ['a', 'b'], supervisedTheses: ['b'], repositories: [] };
+  const next = { ...approved, theses: ['c', 'a', 'b'], supervisedTheses: ['c', 'b'] };
+  expect(() => checkBaseline(approved, next)).not.toThrow();
+  expect(() => checkBaseline(approved, { ...next, theses: ['a', 'b', 'b'] })).toThrow('Duplicate');
+  expect(() => checkBaseline(approved, { ...next, theses: ['b', 'a'] })).toThrow('order changed');
+  expect(() => checkBaseline(approved, { ...next, repositories: ['repo'] })).toThrow('New entries');
+  expect(() => reviewReorder(approved, next)).toThrow('New entries');
+});
+
+test('reviewed corrections supersede the old snapshot without allowing an unrelated disappearance', () => {
+  const previous = { theses: ['a', 'b', 'c'], supervisedTheses: ['a', 'b'], repositories: [] };
+  const revised = { ...previous, theses: ['c', 'a'], supervisedTheses: ['a'] };
+  expect(() => checkThesisHistory(previous, revised, revised, [])).toThrow('missing b');
+  expect(() => checkThesisHistory(previous, revised, revised, ['b'])).not.toThrow();
+  const reordered = { ...previous, theses: ['b', 'a', 'c'] };
+  expect(() => checkThesisHistory(previous, reordered, reordered, [])).not.toThrow();
+  expect(() => checkThesisHistory(previous, reordered, { ...previous, theses: ['a', 'c'] }, [])).toThrow('order changed');
 });
 
 test('reorder review groups shifted neighbours and reports one-based positions', () => {

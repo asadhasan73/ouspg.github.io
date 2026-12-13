@@ -9,7 +9,7 @@
     "dev": "astro dev --host 127.0.0.1",
     "build": "node scripts/build.ts",
     "data:refresh": "node scripts/refresh-data.ts",
-
+    "publications:review": "node scripts/publications/review.ts",
     "theses:review": "node scripts/review-theses.ts",
     "listings:update": "node scripts/update-listings.ts",
     "wasm": "cargo build --release --offline --target wasm32-unknown-unknown --manifest-path wasm/mutator/Cargo.toml && cp wasm/mutator/target/wasm32-unknown-unknown/release/svg_mutator.wasm src/assets/mutator.wasm",
@@ -17,7 +17,8 @@
     "preview": "astro preview",
     "typecheck": "astro sync && tsc --noEmit && tsrs --project tsconfig.astro.json --noEmit --runExternalCode",
     "lint:people": "vp lint -c .oxlintrc.json src/data/people.ts",
-    "check": "vp run lint:people && vp run typecheck && vp test run",
+    "lint:authors": "vp lint -c .oxlintrc.json src/data/author.config.ts",
+    "check": "vp run lint:people && vp run lint:authors && vp run typecheck && vp test run",
     "astro": "astro"
   },
   "dependencies": {

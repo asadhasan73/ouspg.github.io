@@ -20,7 +20,13 @@ Add the supervisor, not the student, to the [listings configuration](src/lib/lis
 
 By default, matches are included unless their handles appear in [`thesisHandles`](src/data/thesis-review.json). For an `allowlist` contributor, `thesisHandles` lists approvals and `reviewedHandles` lists exclusions. Run `vp run theses:review` to decide each new allowlist match, including co-supervised theses. Add `--check` to report pending decisions without saving.
 
-For new IDs, run `vp run listings:update`, review the [baseline changes](src/data/listings-baseline.json), then run `vp run data:refresh`. Commit the decisions, baseline and snapshots together. Use `vp run listings:update --review` for order changes only. Removals require a manual baseline edit; duplicate IDs are rejected.
+New eligible theses publish automatically. The importer checks for duplicates, missing IDs and order changes against the [baseline](src/data/listings-baseline.json) and the last saved snapshot. See [maintenance](docs/maintenance.md#data-sources) for reviewing corrections.
+
+## Listing research publications
+
+Add the first author’s name and OuluCRIS person ID to the [author configuration](src/data/author.config.ts). The daily search checks both the byline and linked identity in records from the Biomimetics and Intelligent Systems unit. Use `ouspgYears` to limit inclusion by publication year. Both `from` and `through` are optional and inclusive. Run `vp run lint:authors --fix` to put each field and alias on its own line.
+
+Enable `watchCollaborations: true` to send coauthored papers to [publication review](docs/maintenance.md#reviewing-collaborations).
 
 ## Local development
 
@@ -30,9 +36,9 @@ For new IDs, run `vp run listings:update`, review the [baseline changes](src/dat
 
 ## Publishing
 
-Pages deployment is controlled by the [launch switch](.github/pages.env). While it is off, merging to `main` leaves the live site unchanged. The [daily refresh](.github/workflows/snapshots.yml) still validates data at 03:17 UTC, builds the site, saves the snapshots to `site-data` and proposes a pull request to sync `main`. Once publishing is enabled, a successful refresh deploys before opening the PR.
+[CI](.github/workflows/ci.yml) deploys successful builds of `main` to GitHub Pages using `site-data` when available. Pull requests build with committed snapshots and never deploy. The [daily refresh](.github/workflows/snapshots.yml) runs at 03:17 UTC, saves validated snapshots to `site-data` and deploys before opening a PR to sync `main`. If a source fails or needs review, the workflow reports it and reuses that source’s last valid snapshot so other updates can ship.
 
-[Code releases](.github/workflows/ci.yml) use `site-data` when available. Pull requests use committed snapshots. [Dependabot](.github/dependabot.yml) proposes weekly npm and GitHub Actions updates for review. The [maintenance guide](docs/maintenance.md) covers data sources, Pages setup and recovery after an interrupted build.
+[Dependabot](.github/dependabot.yml) proposes weekly npm and GitHub Actions updates for review. The [maintenance guide](docs/maintenance.md) covers data sources, Pages setup and recovery after an interrupted build.
 
 ## License
 

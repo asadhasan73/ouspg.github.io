@@ -28,7 +28,7 @@ export async function discoverTheses(people: readonly ListingPerson[], search: S
   const matchesByPerson = await Promise.all(people.map(async person => {
     const { name, roles, thesisSince } = person;
     if (thesisSince !== undefined) z.iso.date().parse(thesisSince);
-    if (!roles.some(role => role !== 'publicationAuthor')) return [];
+
     return (await search(name)).filter(item => isThesis(item) && eligible(item, person) && (
       (roles.includes('instructor') && matches(item, 'dc.contributor.thesisadvisor', name)) ||
       (roles.includes('firstReviewer') && matches(item, 'dc.contributor.reviewer', name, 0)) ||

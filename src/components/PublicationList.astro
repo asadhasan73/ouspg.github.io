@@ -1,0 +1,18 @@
+---
+import type { Citation } from '../lib/publications';
+interface Props { works: Citation[] }
+const { works } = Astro.props;
+---
+<ul class="citations" role="list">
+  {works.map(w => (
+    <li>
+      <a class="item-title" href={w.url}>{w.title}</a>
+      <div>{w.byline ?? `First author: ${w.firstAuthor}`}</div>
+      <div class="meta">{[w.venue, w.year].filter(Boolean).join(' · ')}</div>
+    </li>
+  ))}
+</ul>
+<style>
+  .citations { list-style: none; padding: 0; margin: var(--space-3) 0; }
+  .citations li { padding-block: var(--space-3); border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+</style>

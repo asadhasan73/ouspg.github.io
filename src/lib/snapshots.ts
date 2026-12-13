@@ -5,6 +5,7 @@ import baseline from '../data/listings-baseline.json' with { type: 'json' };
 import { checkBaseline, listingIds } from './listings/baseline.ts';
 import { workSchema } from './listings/model.ts';
 import type { Catalogue } from './peppi/catalogue.ts';
+import { publicationsSchema, type Publications } from './publications.ts';
 import { toolMetadataSchema } from './tool-metadata.ts';
 
 const degree = z.enum(['BSc', 'MSc']);
@@ -24,7 +25,7 @@ export const catalogueSchema = z.object({
 
 const repository = z.object({ id, name: id, url: z.httpUrl(), description: z.string().nullable(), tags: z.array(z.string()) });
 export const listingsSchema = z.object({
-  fetchedAt: z.iso.datetime(), theses: workSchema.array(), publications: workSchema.array(),
+  fetchedAt: z.iso.datetime(), theses: workSchema.array(),
   repositories: z.object({ selected: repository.array(), byTopic: z.record(z.string(), repository.array()) }),
 });
 
@@ -47,12 +48,20 @@ async function readSnapshot<T>(path: string, schema: z.ZodType<T>, allowMissing:
   }
 }
 
+export function getPublications(dir?: string): Promise<Publications>;
+export function getPublications(dir: string, allowMissing: true): Promise<Publications | undefined>;
+export function getPublications(dir = dataDir, allowMissing = false) {
+  return readSnapshot(join(dir, 'publications.json'), publicationsSchema, allowMissing);
+}
 export function getCatalogue(dir = dataDir) {
   return readSnapshot(join(dir, 'courses.json'), catalogueSchema, false);
 }
-export async function getListings({ allowMissing = false, dir = dataDir } = {}) {
-  const listings = await readSnapshot(join(dir, 'listings.json'), listingsSchema, allowMissing);
-  if (listings) checkBaseline(baseline, listingIds(listings));
+export function readListings(dir: string, allowMissing: boolean) {
+  return readSnapshot(join(dir, 'listings.json'), listingsSchema, allowMissing);
+}
+export async function getListings({ allowMissing = false, dir = dataDir, approved = baseline as Record<string, string[]> } = {}) {
+  const listings = await readListings(dir, allowMissing);
+  if (listings) checkBaseline(approved, listingIds(listings));
   return listings;
 }
 export async function getToolMetadata(dir = dataDir) {

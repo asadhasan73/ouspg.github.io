@@ -2,7 +2,7 @@
   "jsPlugins": ["./scripts/people-layout.js"],
   "overrides": [
     {
-      "files": ["src/data/people.ts"],
+      "files": ["src/data/people.ts", "src/data/author.config.ts"],
       "rules": { "roster/one-field-per-line": "error" }
     }
   ]
