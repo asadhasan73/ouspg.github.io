@@ -11,15 +11,24 @@ const { programmes, period } = catalogue;
 const courses = catalogue.courses.filter(course => !course.discontinued);
 const activeCodes = new Set(courses.map(course => course.code));
 type Course = typeof courses[number];
-const slotLabel = (s: Semester) => `${s.degree} ${s.year} · ${s.term}`;
+const slotLabel = (s: Semester) => `${s.degree} year ${s.year} · ${s.term}`;
 
-// A multi-semester course has one card per allocation, with the credits earned in that semester.
-const bySemester = new Map<string, { slot: Semester; entries: { course: Course; credits: number }[] }>();
+function plannedTiming(semesters: Semester[]) {
+  const [first] = semesters;
+  if (first && semesters.length > 1 && semesters.every(s => s.degree === first.degree && s.term === first.term)) {
+    const years = semesters.map(s => s.year).sort((a, b) => a - b);
+    return [`${first.degree} year ${years.join(' or ')} · ${first.term}`];
+  }
+  return semesters.map(slotLabel);
+}
+
+// Peppi can divide one course's credits across alternative years. Placements determine timing only.
+const bySemester = new Map<string, { slot: Semester; entries: Course[] }>();
 for (const course of courses) {
   for (const slot of course.semesters) {
     const key = slotLabel(slot);
     const column = bySemester.get(key) ?? { slot, entries: [] };
-    column.entries.push({ course, credits: slot.credits });
+    column.entries.push(course);
     bySemester.set(key, column);
   }
 }
@@ -28,12 +37,12 @@ const columns = [...bySemester.values()].sort(({ slot: a }, { slot: b }) =>
 const unscheduled = courses.filter(course => course.semesters.length === 0);
 const cardWidth = 214, cardHeight = 108, gap = cardWidth + 51;
 const width = Math.max(columns.length, unscheduled.length) * gap + 12;
-const positions = columns.flatMap(({ entries }, column) => entries.map((entry, row) => ({
-  ...entry, x: column * gap + 24, y: row * (cardHeight + 20) + 67,
+const positions = columns.flatMap(({ entries }, column) => entries.map((course, row) => ({
+  course, x: column * gap + 24, y: row * (cardHeight + 20) + 67,
 })));
 const archiveY = Math.max(0, ...positions.map(n => n.y + cardHeight)) + 55;
 positions.push(...unscheduled.map((course, column) =>
-  ({ course, credits: course.credits, x: column * gap + 24, y: archiveY + 27 })));
+  ({ course, x: column * gap + 24, y: archiveY + 27 })));
 const height = archiveY + cardHeight + 78;
 const edges = courses.flatMap(target => target.connections.filter(({ from }) => activeCodes.has(from)).map(({ from, kind }) => {
   const a = positions.find(p => p.course.code === from);
@@ -81,11 +90,11 @@ const initial = courses.find(course => course.code === initialMapCourse)?.code ?
             </defs>
             {edges.map(e => <path d={e.path} data-from={e.from} data-to={e.to} data-kind={e.kind} />)}
           </svg>
-          {positions.map(({ course: c, credits, x, y }) => (
+          {positions.map(({ course: c, x, y }) => (
             <button type="button" class="atlas-node" data-code={c.code} data-degree={c.semesters[0]?.degree ?? 'archive'}
-              aria-label={`${c.title}, ${c.code}`} aria-pressed={c.code === initial}
+              aria-label={`${c.title}, ${c.code}, ${c.credits} ECTS`} aria-pressed={c.code === initial}
               style={`left:${x}px;top:${y}px;width:${cardWidth}px;height:${cardHeight}px`}>
-              <small>{c.code}<span>{credits} cr</span></small><strong>{c.title}</strong>
+              <small>{c.code}<span>{c.credits} cr</span></small><strong>{c.title}</strong>
             </button>
           ))}
         </div>
@@ -106,7 +115,7 @@ const initial = courses.find(course => course.code === initialMapCourse)?.code ?
         </div>
         <div>
           <h4>Planned timing</h4>
-          {c.semesters.length ? <ul>{c.semesters.map(s => <li>{slotLabel(s)} · {s.credits} ECTS</li>)}</ul>
+          {c.semesters.length ? <ul>{plannedTiming(c.semesters).map(label => <li>{label}</li>)}</ul>
             : <p>No placement for this code in the selected plans.</p>}
           <h4>Preparation</h4><p>{c.preparation || 'No preparation specified in Peppi.'}</p>
         </div>
