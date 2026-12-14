@@ -1,21 +1,21 @@
 export const courseCodes: ReadonlySet<string> = new Set([
-  '521275A',
-  'IC00AU61',
-  'IC00AI82',
-  'IC00AI83',
-  '521457A',
-  'IC00AK18',
-  'IC00AJ64',
-  'IC00AJ73',
-  'IC00AJ74',
-  'IC00AK16',
-  'IC00AJ65',
-  '521252S',
-  '521244S',
-  'IC00AJ63',
-  '521479S',
-  'IC00BE87',
-  'IC00BE88',
+  '521275A',  // Embedded Software Project
+  'IC00AU61', // Introduction to Cyber Security
+  'IC00AI82', // Introduction to Cyber Security Testing
+  'IC00AI83', // Privacy and Social Engineering
+  '521457A',  // Software Engineering
+  'IC00AK18', // Cryptographic Systems and Their Weaknesses
+  'IC00AJ64', // Cyber Security I: Ethical Hacking
+  'IC00AJ73', // Cyber Security II: Cloud and Network Security
+  'IC00AJ74', // Cyber Security III: Software and Hardware Security
+  'IC00AK16', // Cyber Security Project
+  'IC00AJ65', // Empirical Research in Cyber Security
+  '521252S',  // Special Course in Information Technology 4 - International Crisis Management (CriM)
+  '521244S',  // Special Course in Information Technology 12 - Modern Cryptography
+  'IC00AJ63', // Security Engineering
+  '521479S',  // Software Project
+  'IC00BE87', // TBA
+  'IC00BE88', // TBA
 ]);
 
 export const discontinued = new Set(['521275A']); // Embedded Software Project
