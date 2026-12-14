@@ -43,6 +43,12 @@ export const people: Person[] = [
     title: 'Doctoral Researcher',
     url: 'https://www.linkedin.com/in/pekka-pietikainen/',
   },
+  {
+    status: 'current',
+    name: 'Aleksanteri Seppä',
+    title: 'Doctoral Researcher',
+    url: 'https://aleksantericyber.fi/',
+  },
     {
     status: 'current',
     name: 'Pauli Pauna',
