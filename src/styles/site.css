@@ -2,7 +2,7 @@
  * Site-wide styles: design tokens, base elements, shared patterns and site chrome.
  *
  * Component stylesheets take every colour, font, size and spacing value from the
- * tokens below.
+ * tokens below and the shared palette and fonts in brand.ts.
  *
  * Breakpoints (media queries cannot read custom properties):
  *   640px  single-column content
@@ -13,20 +13,7 @@
 /* Tokens */
 
 :root {
-  /* Colour */
-  --ink: #281d1a;
-  --ink-muted: #554c47;
-  --accent: #913e2b;
   --accent-tint: color-mix(in srgb, var(--accent) 8%, transparent);
-  --line: #dbd3cb;
-  --line-strong: #aba099;
-  --paper: #fff;
-  --surface: #f7f5f2;
-  --surface-subtle: #faf8f5;
-
-  /* Typefaces */
-  --font-body: "Geist Variable", Helvetica, Arial, sans-serif;
-  --font-heading: "Sora Variable", sans-serif;
   --font-mono: ui-monospace, monospace;
 
   /* Type scale */

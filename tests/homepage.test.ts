@@ -1,7 +1,10 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { parseHTML } from 'linkedom';
 import { expect, test, vi } from 'vite-plus/test';
 import Homepage from '../src/pages/index.astro';
+import { site } from '../src/data/site';
 import { getCatalogue, getListings } from '../src/lib/snapshots';
+import { colours, fonts } from '../src/styles/brand';
 
 test('the homepage renders a document with a primary heading', async () => {
   const container = await AstroContainer.create();
@@ -21,6 +24,13 @@ test('the homepage renders a document with a primary heading', async () => {
     expect(html).toMatch(new RegExp(`>${count}</strong>\\s*<span[^>]*>Supervised theses`));
   }
 
-  expect(html).toMatch(/<html\b[^>]*\blang="en"/);
-  expect(html).toMatch(/<h1(?:\s[^>]*)?>\s*\S[\s\S]*?<\/h1>/);
+  const { document } = parseHTML(html);
+  const root = document.documentElement;
+  expect(document.title).toBe(`${site.shortName} · ${site.name}`);
+  expect(root.getAttribute('lang')).toBe('en');
+  expect(document.querySelector('h1')?.textContent.trim()).toBeTruthy();
+
+  expect(document.querySelectorAll('[style*="--ink:"]')).toHaveLength(1);
+  expect(root.style.getPropertyValue('--ink')).toBe(colours.ink);
+  expect(root.style.getPropertyValue('--font-heading')).toContain(fonts.heading);
 });

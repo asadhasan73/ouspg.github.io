@@ -2,26 +2,52 @@
 import '@fontsource-variable/sora/index.css';
 import '@fontsource-variable/geist/index.css';
 import '../styles/site.css';
-import groupMark from '../assets/ouspg.svg?url';
+
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import { site, socialCard } from '../data/site';
+import { brandVars } from '../styles/brand';
 
 interface Props {
   title: string;
   description: string;
 }
 
-const { title, description } = Astro.props;
+const { title: pageTitle, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname.replace(/\/?$/, '/'), Astro.site ?? site.url);
+const title = `${pageTitle} · ${canonical.pathname === '/' ? site.name : site.shortName}`;
+const image = new URL(socialCard.filename, canonical);
+const imageAlt = `${pageTitle} · ${site.name}`;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" style={brandVars}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
-    <meta name="description" content={description} />
-    <link rel="icon" type="image/svg+xml" href={groupMark} />
     <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.shortName} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image.href} data-card-title={pageTitle} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content={String(socialCard.width)} />
+    <meta property="og:image:height" content={String(socialCard.height)} />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image.href} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>

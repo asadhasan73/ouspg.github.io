@@ -4,15 +4,16 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
 import { archivePublications, publicationTypes } from '../../lib/publications';
 import { getPublications } from '../../lib/snapshots';
 
+const title = 'Publications';
 const data = await getPublications();
 const works = archivePublications(data);
 const types = publicationTypes(works);
 const years = Map.groupBy(works, w => w.year);
 const authors = [...new Set(works.map(w => w.firstAuthor))].sort((a, b) => a.localeCompare(b, 'en'));
 ---
-<SiteLayout title="Publications · OUSPG" description="Browse OuluCRIS publications by year, first author and publication type.">
+<SiteLayout title={title} description="Browse OuluCRIS publications by year, first author and publication type.">
   <PageIntro>
-    <Fragment slot="title">Publications</Fragment>
+    <Fragment slot="title">{title}</Fragment>
     <p>This bibliography covers {data.start}–{data.end}. It lists work that OuluCRIS records for OUSPG with a group researcher as the first author{works.some(w => w.reviewedCollaboration) && ', together with individually reviewed collaborations'}.
     </p>
     <form id="publication-filters" method="get" action="/research/publications/" hidden>

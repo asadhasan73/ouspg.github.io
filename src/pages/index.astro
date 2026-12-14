@@ -1,5 +1,6 @@
 ---
 import GroupFigures from '../components/GroupFigures.astro';
+import { site } from '../data/site';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../styles/home.css';
 
@@ -9,8 +10,8 @@ const year = new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Europe/
 ---
 
 <SiteLayout
-  title="OUSPG · Oulu University Secure Programming Group"
-  description="Oulu University Secure Programming Group researches software security and software testing at the University of Oulu in Finland."
+  title={site.shortName}
+  description={`${site.name} researches software security and software testing at the ${site.university} in Finland.`}
 >
   <header class="wrap home-intro">
     <div>

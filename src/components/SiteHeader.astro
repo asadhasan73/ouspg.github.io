@@ -1,5 +1,6 @@
 ---
 import groupMark from '../assets/ouspg.svg?url';
+import { site } from '../data/site';
 
 const routes = {
   Home: '/', Studying: '/studying/', Theses: '/theses/', People: '/people/',
@@ -13,8 +14,8 @@ const navigation = Object.entries(routes).map(([label, href]) => ({ label, href,
   <div class="masthead">
     <a class="brand" href="/">
       <img src={groupMark} alt="" width="34" height="35" />
-      <strong>OUSPG</strong>
-      <span class="brand-name">Oulu University Secure Programming Group</span>
+      <strong>{site.shortName}</strong>
+      <span class="brand-name">{site.name}</span>
     </a>
     <details class="mobile-menu">
       <summary aria-label="Navigation menu">

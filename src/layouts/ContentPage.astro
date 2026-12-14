@@ -9,7 +9,7 @@ type Props = MDXLayoutProps<Omit<CollectionEntry<'pages'>['data'], 'layout'>>;
 const { title, description, headingSuffix } = Astro.props.frontmatter;
 ---
 
-<SiteLayout title={`${title} · OUSPG`} description={description}>
+<SiteLayout title={title} description={description}>
   <PageIntro>
     <Fragment slot="title">{title}{headingSuffix && <> <strong>{headingSuffix}</strong></>}</Fragment>
     <slot name="title-action" slot="title-action" />
