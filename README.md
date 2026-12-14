@@ -2,9 +2,9 @@
 
 ## Updating the People page
 
-Edit the [people directory](src/data/people.ts) and open a pull request against `main`. For a new member, set `status` to `current` and provide a `name` and `title`. 
-A profile `url` is optional.
-**Use one field per line.**  
+Edit the [people directory](src/data/people.ts) and open a pull request against `main`. For a new member, set `status` to `current` and provide a `name` and `title`.
+
+The optional `url` field accepts a single profile URL or an array of one or more URLs. Use `url` only once per person and put each URL in the array on its own line.
 
 To move someone to `alumni` or `affiliated`, change their status and remove their title. Publish their name with consent, or omit it for an anonymous entry if they wanted to be included in that way. Only anonymous entries can include a `statement` about their current job.
 

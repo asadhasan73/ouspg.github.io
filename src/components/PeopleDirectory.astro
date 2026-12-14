@@ -1,13 +1,18 @@
 ---
 import LinkArrow from '../assets/link-arrow.svg';
 import PageLink from './PageLink.astro';
-import { people, provisionalAlumniCount } from '../data/people';
+import { people as roster, provisionalAlumniCount } from '../data/people';
+
+interface Props {
+  people?: typeof roster;
+}
+const { people = roster } = Astro.props;
 
 // Profile links are labelled by their site. A site not listed here shows its address.
 const sites = {
   'linkedin.com': 'LinkedIn', 'github.com': 'GitHub', 'gitlab.com': 'GitLab', 'orcid.org': 'ORCID',
   'scholar.google.com': 'Google Scholar', 'researchgate.net': 'ResearchGate', 'medium.com': 'Medium',
-  'bsky.app': 'Bluesky', 'x.com': 'X',
+  'oulu.cris.fi': 'OuluCRIS', 'bsky.app': 'Bluesky', 'x.com': 'X',
 };
 function siteName(url: string) {
   const host = new URL(url).hostname.replace(/^www\./, '');
@@ -43,7 +48,18 @@ const groups = [
               <h3 class="item-title">{name ?? 'Anonymous'}</h3>
               {title ? <p class="meta">{title}</p> : <p class="meta person-status">Alumni</p>}
               {statement && <p class="person-statement">{statement}</p>}
-              {url && <p class="person-link meta"><PageLink href={url} aria-label={`${siteName(url)} profile of ${name ?? 'Anonymous'} (opens in a new tab)`}>{siteName(url)} <LinkArrow /></PageLink></p>}
+              {url && (
+                <p class="person-link meta">
+                  {(typeof url === 'string' ? [url] : url).map(href => {
+                    const site = siteName(href);
+                    return (
+                      <PageLink href={href} aria-label={`${site} profile of ${name ?? 'Anonymous'} (opens in a new tab)`}>
+                        {site} <LinkArrow />
+                      </PageLink>
+                    );
+                  })}
+                </p>
+              )}
             </div>
           </li>
         ))}

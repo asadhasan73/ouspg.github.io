@@ -1,7 +1,7 @@
 type Named = { name: string; statement?: never };
 type Anonymous = { name?: never; statement?: string };
 
-type Person = { url?: string } & (
+type Person = { url?: string | [string, ...string[]] } & (
   | (Named & { status: 'current'; title: string })
   | ((Named | Anonymous) & { status: 'alumni' | 'affiliated'; title?: never })
 );
