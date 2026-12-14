@@ -19,7 +19,11 @@ export const people: Person[] = [
     status: 'current',
     name: 'Kimmo Halunen',
     title: 'Professor & Group Leader',
-    url: 'https://www.linkedin.com/in/halunenke/',
+    url: [
+      'https://www.linkedin.com/in/halunenke/',
+      'https://scholar.google.com/citations?user=TVA5KzQAAAAJ',
+      'https://oulu.cris.fi/en/persons/OY-19538',
+    ],
   },
   {
     status: 'current',
