@@ -44,5 +44,11 @@ export const people: Person[] = [
     name: 'Pauli Pauna',
     title: 'Doctoral Researcher',
   },
+    {
+    status: 'current',
+    name: 'Zeeshan Ajmal',
+    title: 'Doctoral Researcher',
+    url: 'https://www.linkedin.com/in/xeeshanajmal/',
+  }
 
 ];
